@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Ironing - JustUhClick</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- UPDATED FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center">
+            <a href="{{ url_for('home') }}" class="text-2xl font-bold text-gray-900 mb-2 sm:mb-0">
+                <span class="text-purple-700">JustUhClick</span>
+            </a>
+            <div class="flex items-center space-x-4">
+                <a href="{{ url_for('services_hub') }}" class="text-gray-600 hover:text-purple-700">&larr; Back to Services</a>
+                <a href="{{ url_for('logout') }}" class="text-gray-600 hover:text-purple-700">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="bg-white rounded-2xl shadow-lg p-8">
+            <div class="flex items-center mb-6">
+                <!-- UPDATED: Icon Color -->
+                <div class="flex-shrink-0 w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center">
+                    <i class="fas fa-water fa-3x text-white"></i>
+                </div>
+                <div class="ml-5">
+                    <h1 class="text-3xl font-extrabold text-gray-900">Book Ironing Service</h1>
+                    <p class="text-lg text-gray-600">Get your clothes crisp and wrinkle-free.</p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('book_ironing') }}" method="POST" class="space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="est_weight" class="block text-sm font-medium text-gray-700">Estimated Weight (in kg)</label>
+                        <!-- UPDATED: Focus Color -->
+                        <input type="text" name="est_weight" id="est_weight" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 focus:outline-none focus:ring-purple-500 focus:border-purple-500" placeholder="e.g., 1kg">
+                        <p class="mt-1 text-xs text-gray-500">Final price based on actual weight.</p>
+                    </div>
+                    <div>
+                        <label for="pickup_time" class="block text-sm font-medium text-gray-700">Preferred Pickup Time</label>
+                        <!-- UPDATED: Focus Color -->
+                        <select id="pickup_time" name="pickup_time" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md">
+                            <option>Today (9 AM - 12 PM)</option>
+                            <option>Today (1 PM - 4 PM)</option>
+                            <option>Today (5 PM - 8 PM)</option>
+                            <option>Tomorrow (9 AM - 12 PM)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="delivery_speed" class="block text-sm font-medium text-gray-700">Delivery Speed</label>
+                        <!-- UPDATED: Focus Color -->
+                        <select id="delivery_speed" name="delivery_speed" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md">
+                            <option>Normal (3-4 Days)</option>
+                            <option>Express (2 Days)</option>
+                            <option>Express (1 Day)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="notes" class="block text-sm font-medium text-gray-700">Special Instructions (Optional)</label>
+                    <!-- UPDATED: Focus Color -->
+                    <textarea id="notes" name="notes" rows="3" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500" placeholder="e.g., Please use light starch on shirts."></textarea>
+                </div>
+
+                <div class="pt-4">
+                    <!-- UPDATED: Button Color -->
+                    <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-purple-700 hover:bg-purple-800 focus:outline-none">
+                        Request Pickup
+                    </button>
+                    <p class="text-center text-sm text-gray-500 mt-4">We will come to your room to pick up the clothes. Payment will be collected on delivery.</p>
+                </div>
+            </form>
+        </div>
+    </main>
+
+</body>
+</html>

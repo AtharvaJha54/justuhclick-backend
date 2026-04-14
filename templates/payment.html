@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- CRITICAL FOR MOBILE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - JustUhClick</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- UPDATED FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <div class="flex flex-col lg:flex-row min-h-screen">
+        
+        <!-- Main Checkout Form -->
+        <div class="w-full lg:w-3/5 bg-white p-6 sm:p-8 lg:p-12 order-last lg:order-first">
+            <header class="mb-8 hidden lg:block">
+                <a href="{{ url_for('product_catalogue') }}" class="text-3xl font-bold text-gray-900">
+                    <!-- UPDATED COLOR -->
+                    <span class="text-purple-700">JustUhClick</span>
+                </a>
+            </header>
+            
+            <!-- Mobile Header (Simple) -->
+            <div class="lg:hidden mb-6 flex items-center justify-between">
+                 <a href="{{ url_for('product_catalogue') }}" class="text-2xl font-bold text-purple-700">JustUhClick</a>
+            </div>
+
+            <!-- UPDATED: Link Color -->
+            <a href="{{ url_for('view_cart') }}" class="text-sm font-medium text-purple-600 hover:text-purple-500">&larr; Back to cart</a>
+            
+            <form id="checkout-form" action="{{ url_for('checkout') }}" method="POST" class="mt-6 sm:mt-8">
+                
+                <!-- Step 1: Delivery Details -->
+                <section>
+                    <h2 class="text-xl sm:text-2xl font-semibold text-gray-800 mb-4">1. Delivery Details</h2>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <p class="text-gray-600 text-sm">Delivering to:</p>
+                        <p class="font-bold text-gray-900">{{ hostel_name }}</p>
+                        
+                        <div class="mt-4">
+                            <label for="room_number" class="block text-sm font-medium text-gray-700">Room Number / Flat Number</label>
+                            <!-- UPDATED: Focus Color -->
+                            <input type="text" name="room_number" id="room_number" required class="mt-1 block w-full lg:w-1/2 p-3 border border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500 text-sm" placeholder="e.g., A-404 or 102">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 2: Payment Method -->
+                <section class="mt-8 sm:mt-10">
+                    <h2 class="text-xl sm:text-2xl font-semibold text-gray-800 mb-4">2. Payment Method</h2>
+                    <div class="space-y-4">
+                        
+                        <!-- COD Option -->
+                        <!-- UPDATED: Border/Ring Colors -->
+                        <label class="flex items-center p-4 border border-gray-300 rounded-lg has-[:checked]:bg-purple-50 has-[:checked]:border-purple-500 cursor-pointer transition">
+                            <input type="radio" name="payment_method" value="COD" class="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500" checked>
+                            <div class="ml-3">
+                                <strong class="text-base text-gray-800">Cash on Delivery (COD)</strong>
+                                <p class="text-xs text-gray-500">Pay with cash when your order is delivered.</p>
+                            </div>
+                        </label>
+
+                        <!-- Razorpay Option -->
+                        <label class="flex items-center p-4 border border-gray-300 rounded-lg has-[:checked]:bg-purple-50 has-[:checked]:border-purple-500 cursor-pointer transition">
+                            <input type="radio" name="payment_method" value="Razorpay" class="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500">
+                            <div class="ml-3 flex items-center w-full">
+                                <div>
+                                    <strong class="text-base text-gray-800">Pay Online (QR / UPI / Cards)</strong>
+                                    <p class="text-xs text-gray-500">Pay securely with Razorpay.</p>
+                                </div>
+                                <!-- UPDATED: Badge Color -->
+                                <div class="ml-auto px-2 py-1 border border-purple-400 text-purple-600 font-semibold text-xs rounded-md bg-white">
+                                    Razorpay
+                                </div>
+                            </div>
+                        </label>
+                        
+                    </div>
+                </section>
+
+                <!-- Final Button -->
+                <div class="mt-8 sm:mt-12 mb-8 lg:mb-0">
+                    <!-- UPDATED: Button Color -->
+                    <button type="submit" id="place-order-btn" class="w-full bg-purple-700 text-white font-bold text-base sm:text-lg py-3 sm:py-4 rounded-lg hover:bg-purple-800 transition duration-300 shadow-lg transform active:scale-95">
+                        Place Order (Pay ₹{{ total_price }})
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Order Summary (Sidebar) -->
+        <div class="w-full lg:w-2/5 bg-gray-100 p-6 sm:p-8 lg:p-12 order-first lg:order-last border-b lg:border-b-0 lg:border-l border-gray-200">
+            <h2 class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6">Order Summary</h2>
+            
+            <div class="space-y-4">
+                {% for item in cart_items %}
+                <div class="flex justify-between items-start">
+                    <div class="flex items-start">
+                        <img src="{{ item.image }}" alt="{{ item.name }}" class="w-14 h-14 rounded-md object-cover mr-4 flex-shrink-0 bg-white shadow-sm">
+                        <div>
+                            <h3 class="font-semibold text-sm sm:text-base text-gray-800">{{ item.name }}</h3>
+                            <p class="text-xs text-gray-500 mt-1">Qty: {{ item.quantity }}</p>
+                        </div>
+                    </div>
+                    <p class="font-semibold text-sm sm:text-base text-gray-800">₹{{ item.total }}</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <hr class="my-6 border-gray-300">
+
+            <div class="space-y-3">
+                <div class="flex justify-between text-sm text-gray-600">
+                    <span>Subtotal</span>
+                    <span>₹{{ total_price }}</span>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600">
+                    <span>Delivery Fee</span>
+                    <span class="font-medium text-green-600">FREE</span>
+                </div>
+                <div class="flex justify-between text-lg sm:text-xl font-bold text-gray-900 mt-4 pt-4 border-t border-gray-300">
+                    <span>To Pay</span>
+                    <span class="text-purple-700">₹{{ total_price }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Razorpay Logic (Unchanged but ensuring colors in JS if needed) -->
+    <script>
+        document.getElementById('checkout-form').addEventListener('submit', function(e) {
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            
+            if (paymentMethod === 'Razorpay') {
+                e.preventDefault();
+                
+                const placeOrderBtn = document.getElementById('place-order-btn');
+                placeOrderBtn.disabled = true;
+                placeOrderBtn.textContent = 'Processing...';
+
+                fetch("{{ url_for('create_payment_order') }}", {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert('Error: ' + data.error);
+                        placeOrderBtn.disabled = false;
+                        placeOrderBtn.textContent = 'Place Order (Pay ₹{{ total_price }})';
+                        return;
+                    }
+
+                    const options = {
+                        "key": data.key, 
+                        "amount": data.amount,
+                        "currency": data.currency,
+                        "name": "JustUhClick",
+                        "description": "Hostel Order Payment",
+                        "order_id": data.order_id,
+                        "handler": function (response){
+                            const form = document.getElementById('checkout-form');
+                            const hiddenInput = document.createElement('input');
+                            hiddenInput.type = 'hidden';
+                            hiddenInput.name = 'razorpay_payment_id';
+                            hiddenInput.value = response.razorpay_payment_id; 
+                            form.appendChild(hiddenInput);
+                            form.submit();
+                        },
+                        "prefill": {
+                            "name": "{{ session.get('customer_name') }}",
+                            "contact": "{{ session.get('customer_id') }}" 
+                        },
+                        "theme": {
+                            "color": "#7E22CE" // Updated to match Purple-700
+                        }
+                    };
+                    
+                    const rzp = new Razorpay(options);
+                    
+                    rzp.on('payment.failed', function (response){
+                        alert("Payment failed. Please try again.");
+                        placeOrderBtn.disabled = false;
+                        placeOrderBtn.textContent = 'Place Order (Pay ₹{{ total_price }})';
+                    });
+                    
+                    rzp.open();
+                })
+                .catch(err => {
+                    console.error('Fetch error:', err);
+                    alert('Could not connect to payment server. Please try again.');
+                    placeOrderBtn.disabled = false;
+                    placeOrderBtn.textContent = 'Place Order (Pay ₹{{ total_price }})';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- CRITICAL FOR MOBILE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Services - JustUhClick</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- UPDATED FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+    </style>
+</head>
+<!-- UPDATED: Full page subtle gradient background -->
+<body class="bg-gradient-to-br from-purple-50 to-pink-50 min-h-screen">
+
+    <!-- UPDATED: Floating Header -->
+    <header class="bg-white/80 backdrop-blur-sm shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <a href="{{ url_for('home') }}" class="text-2xl font-bold text-gray-900 flex items-center">
+                <!-- LOGO IMAGE -->
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="JustUhClick Logo" class="h-16 w-auto">
+            </a>
+            
+            <!-- Navigation Links -->
+            <div class="flex flex-wrap justify-center gap-4 md:gap-6 font-semibold">
+                <a href="{{ url_for('product_catalogue') }}" class="text-gray-600 hover:text-purple-700 text-sm md:text-base">Shop Products</a>
+                <a href="{{ url_for('customer_profile') }}" class="text-gray-600 hover:text-purple-700 text-sm md:text-base">My Profile</a>
+                <a href="{{ url_for('logout') }}" class="text-gray-600 hover:text-purple-700 text-sm md:text-base">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 text-center md:text-left">Book a Service</h1>
+        <p class="text-base md:text-lg text-gray-600 mb-10 text-center md:text-left">Convenience, delivered. Schedule a service and we'll handle the rest.</p>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6">
+                {% for category, message in messages %}
+                    <div class="{% if category == 'error' %} bg-red-100 border-red-400 text-red-700 {% else %} bg-green-100 border-green-400 text-green-700 {% endif %} border px-4 py-3 rounded relative text-sm shadow-sm" role="alert">
+                        <span class="block sm:inline">{{ message }}</span>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Service Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            
+            <!-- Service 1: Laundry -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden transform hover:-translate-y-1 transition-transform duration-300 flex flex-col">
+                <!-- UPDATED: Replaced Image with Icon -->
+                <div class="h-48 bg-indigo-100 flex items-center justify-center relative">
+                    <i class="fas fa-tshirt fa-6x text-indigo-500 opacity-80"></i>
+                </div>
+                <div class="p-6 flex flex-col flex-grow">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Full Laundry</h3>
+                    <p class="text-gray-600 mb-6 flex-grow text-sm">Wash & Fold. We'll pick up your laundry and return it fresh and clean.</p>
+                    <!-- UPDATED: Button Color -->
+                    <a href="{{ url_for('book_laundry') }}" class="block w-full text-center py-3 px-4 bg-purple-700 text-white font-semibold rounded-lg hover:bg-purple-800 transition shadow-md">
+                        Book Now
+                    </a>
+                </div>
+            </div>
+
+            <!-- Service 2: Ironing -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden transform hover:-translate-y-1 transition-transform duration-300 flex flex-col">
+                <!-- UPDATED: Card Color -->
+                <div class="h-48 bg-pink-100 flex items-center justify-center relative">
+                    <i class="fas fa-water fa-6x text-pink-500 opacity-80"></i>
+                </div>
+                <div class="p-6 flex flex-col flex-grow">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Ironing</h3>
+                    <p class="text-gray-600 mb-6 flex-grow text-sm">Get your clothes pressed and wrinkle-free. Ready for any occasion.</p>
+                    <!-- UPDATED: Button Color -->
+                    <a href="{{ url_for('book_ironing') }}" class="block w-full text-center py-3 px-4 bg-purple-700 text-white font-semibold rounded-lg hover:bg-purple-800 transition shadow-md">
+                        Book Now
+                    </a>
+                </div>
+            </div>
+
+            <!-- Service 3: Printing -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden transform hover:-translate-y-1 transition-transform duration-300 flex flex-col">
+                <!-- UPDATED: Card Color -->
+                <div class="h-48 bg-purple-100 flex items-center justify-center relative">
+                    <i class="fas fa-print fa-6x text-purple-500 opacity-80"></i>
+                </div>
+                <div class="p-6 flex flex-col flex-grow">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Printing & Photocopying</h3>
+                    <p class="text-gray-600 mb-6 flex-grow text-sm">Need assignments, notes, or documents printed? We've got you covered.</p>
+                    <!-- UPDATED: Button Color -->
+                    <a href="{{ url_for('book_printing') }}" class="block w-full text-center py-3 px-4 bg-purple-700 text-white font-semibold rounded-lg hover:bg-purple-800 transition shadow-md">
+                        Book Now
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

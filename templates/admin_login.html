@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - JustUhClick</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- UPDATED FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex flex-col lg:flex-row min-h-screen">
+        
+        <!-- Left Pane: Image (Hidden on Mobile) -->
+        <div class="hidden lg:flex w-full lg:w-1/2 bg-gradient-to-br from-pink-500 to-purple-700 items-center justify-center p-12">
+            <!-- You can use the same image or a different admin-specific one -->
+            <img src="https://placehold.co/400x500/ffffff/7E22CE?text=Admin+Panel&font=raleway" class="rounded-xl shadow-2xl" alt="Admin Panel Welcome">
+        </div>
+
+        <!-- Right Pane: Login Form -->
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
+            <div class="w-full max-w-md">
+                
+                <div class="text-center mb-8">
+                    <!-- Mobile Header -->
+                    <h1 class="text-3xl font-extrabold text-purple-700 mb-2 lg:hidden">JustUhClick Admin</h1>
+                    
+                    <h2 class="text-2xl font-bold text-gray-800">Admin Login</h2>
+                    <p class="text-gray-500 mt-2">Welcome back, Storekeeper!</p>
+                </div>
+                
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="mb-4">
+                        {% for category, message in messages %}
+                            <div class="{% if category == 'error' %} bg-red-100 border-red-400 text-red-700 {% else %} bg-green-100 border-green-400 text-green-700 {% endif %} border px-4 py-3 rounded relative text-sm" role="alert">
+                                <span class="block sm:inline">{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form class="space-y-6" action="{{ url_for('admin_login') }}" method="POST">
+                    <div>
+                        <!-- UPDATED FIELD -->
+                        <label for="hostel_id" class="block text-sm font-medium text-gray-700">Hostel ID</label>
+                        <div class="mt-1 relative rounded-md shadow-sm">
+                            <!-- UPDATED: Focus Color -->
+                            <input id="hostel_id" name="hostel_id" type="text" required class="block w-full rounded-md border-gray-300 pl-3 focus:border-purple-500 focus:ring-purple-500 sm:text-sm p-3 border" placeholder="Your Hostel ID (e.g., ALPHA-PG)">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <div class="mt-1 relative rounded-md shadow-sm">
+                            <!-- UPDATED: Focus Color -->
+                            <input id="password" name="password" type="password" required class="block w-full rounded-md border-gray-300 pl-3 focus:border-purple-500 focus:ring-purple-500 sm:text-sm p-3 border" placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <div>
+                        <!-- UPDATED: Button Color -->
+                        <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-700 hover:bg-purple-800 focus:outline-none transition duration-150 ease-in-out">
+                            Sign In
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

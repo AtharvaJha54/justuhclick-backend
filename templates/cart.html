@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- CRITICAL FOR MOBILE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - JustUhClick</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- UPDATED FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center">
+            <a href="{{ url_for('product_catalogue') }}" class="text-2xl font-bold text-gray-900 mb-2 sm:mb-0">
+                <!-- UPDATED COLOR -->
+                <span class="text-purple-700">JustUhClick</span>
+            </a>
+            <div class="flex items-center space-x-4">
+                <a href="{{ url_for('product_catalogue') }}" class="text-gray-600 hover:text-purple-700">&larr; Continue Shopping</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-8">Your Shopping Cart</h1>
+
+        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
+            {% if cart_items %}
+            <!-- Item List -->
+            <div class="space-y-6">
+                {% for item in cart_items %}
+                <!-- Responsive Item Container -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-gray-100 pb-4 sm:border-0 sm:pb-0">
+                    
+                    <!-- Image & Details -->
+                    <div class="flex items-center mb-4 sm:mb-0 w-full sm:w-auto">
+                        <img src="{{ item.image }}" alt="{{ item.name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-md object-cover mr-4 flex-shrink-0">
+                        <div>
+                            <h3 class="font-semibold text-gray-800 text-lg">{{ item.name }}</h3>
+                            <p class="text-sm text-gray-500">Price: ₹{{ item.price }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="flex items-center justify-between w-full sm:w-auto sm:space-x-6">
+                        <!-- Quantity Control -->
+                        <form action="{{ url_for('update_cart') }}" method="POST" class="flex items-center border border-gray-300 rounded-md">
+                            <input type="hidden" name="product_id" value="{{ item.id }}">
+                            <input type="hidden" name="source" value="cart_page">
+                            <button type="submit" name="change" value="-1" class="px-3 py-1 text-gray-600 hover:bg-gray-100 focus:outline-none">-</button>
+                            <span class="px-3 py-1 text-gray-800 font-medium bg-gray-50">{{ item.quantity }}</span>
+                            <button type="submit" name="change" value="1" class="px-3 py-1 text-gray-600 hover:bg-gray-100 focus:outline-none">+</button>
+                        </form>
+                        
+                        <div class="flex items-center space-x-4">
+                            <p class="font-bold text-purple-700 w-16 text-right">₹{{ item.total }}</p>
+                            
+                            <!-- Remove Item Form -->
+                            <form action="{{ url_for('update_cart') }}" method="POST">
+                                <input type="hidden" name="product_id" value="{{ item.id }}">
+                                <input type="hidden" name="source" value="cart_page">
+                                <button type="submit" name="change" value="-{{ item.quantity }}" class="text-red-500 hover:text-red-700 font-bold p-1">
+                                    <span class="sr-only">Remove</span>
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <hr class="my-6 border-gray-200">
+
+            <!-- Bill Summary -->
+            <div class="flex flex-col sm:items-end">
+                <div class="w-full sm:max-w-sm">
+                    <div class="flex justify-between font-bold text-xl text-gray-800 mt-4 pt-4 border-t border-gray-200">
+                        <span>To Pay</span>
+                        <span class="text-purple-700">₹{{ total_price }}</span>
+                    </div>
+                     <p class="text-green-600 text-sm text-right mt-2">That's it! We never add hidden charges.</p>
+
+                    <!-- UPDATED: Button Color -->
+                    <a href="{{ url_for('checkout') }}" class="block w-full text-center mt-6 bg-purple-700 text-white font-bold py-3 rounded-lg hover:bg-purple-800 transition-transform transform hover:scale-105 shadow-md">
+                        Proceed to Checkout
+                    </a>
+                </div>
+            </div>
+            
+            {% else %}
+            <!-- Empty Cart Message -->
+            <div class="text-center py-12">
+                 <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                </svg>
+                <h3 class="mt-2 text-xl font-medium text-gray-900">Your cart is empty</h3>
+                <p class="mt-1 text-sm text-gray-500">Looks like you haven't added anything to your cart yet.</p>
+                <div class="mt-6">
+                    <!-- UPDATED: Button Color -->
+                    <a href="{{ url_for('product_catalogue') }}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-purple-700 hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition">
+                        Start Shopping
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+</body>
+</html>

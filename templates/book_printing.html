@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- CRITICAL FOR MOBILE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Printing - JustUhClick</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- UPDATED FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js"></script>
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center">
+            <a href="{{ url_for('home') }}" class="text-2xl font-bold text-gray-900 mb-2 sm:mb-0">
+                <!-- UPDATED COLOR -->
+                <span class="text-purple-700">JustUhClick</span>
+            </a>
+            <div class="flex items-center space-x-4">
+                <a href="{{ url_for('services_hub') }}" class="text-gray-600 hover:text-purple-700">&larr; Back to Services</a>
+                <a href="{{ url_for('logout') }}" class="text-gray-600 hover:text-purple-700">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- UPDATED: Added responsive margin-x -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-8 mx-0 sm:mx-auto">
+            <div class="flex items-center mb-6">
+                <!-- UPDATED: Icon Color -->
+                <div class="flex-shrink-0 w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-print fa-3x text-white"></i>
+                </div>
+                <div class="ml-5">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Printing & Photocopying</h1>
+                    <p class="text-lg text-gray-600">Submit your print job.</p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('book_printing') }}" method="POST" class="space-y-6">
+                
+                <!-- File Upload -->
+                <div>
+                    <label for="file_upload" class="block text-sm font-medium text-gray-700">Upload Your Document (PDF Only)</label>
+                    <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                        <div class="space-y-1 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <div class="flex text-sm text-gray-600 justify-center">
+                                <!-- UPDATED: Link Color -->
+                                <label for="file-upload-input" class="relative cursor-pointer bg-white rounded-md font-medium text-purple-700 hover:text-purple-600 focus-within:outline-none">
+                                    <span>Upload a file</span>
+                                    <input id="file-upload-input" name="file_upload" type="file" class="sr-only" accept="application/pdf">
+                                </label>
+                                <p class="pl-1">or drag and drop</p>
+                            </div>
+                            <p class="text-xs text-gray-500" id="file-upload-filename">PDF up to 10MB</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Page Count (Readonly) -->
+                <div>
+                    <label for="page_count" class="block text-sm font-medium text-gray-700">Total Number of Pages (from PDF)</label>
+                    <div class="relative">
+                        <input type="number" name="page_count" id="page_count" value="0" min="0" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-500 bg-gray-100 focus:outline-none" readonly>
+                        <div id="pdf-loading-spinner" class="absolute inset-y-0 right-0 pr-3 flex items-center hidden">
+                            <!-- UPDATED: Spinner Color -->
+                            <svg class="animate-spin h-5 w-5 text-purple-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="mt-1 text-xs text-gray-500">Page count is automatically detected from your PDF upload.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="print_type" class="block text-sm font-medium text-gray-700">Print Type</label>
+                        <!-- UPDATED: Focus Color -->
+                        <select id="print_type" name="print_type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md">
+                            <option>Black & White</option>
+                            <option>Color</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="copies" class="block text-sm font-medium text-gray-700">Number of Copies</label>
+                        <!-- UPDATED: Focus Color -->
+                        <input type="number" name="copies" id="copies" value="1" min="1" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                    </div>
+                </div>
+
+                <!-- Print Style -->
+                <div>
+                    <label for="print_style" class="block text-sm font-medium text-gray-700">Printing Style</label>
+                    <!-- UPDATED: Focus Color -->
+                    <select id="print_style" name="print_style" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md">
+                        <option value="single">One Sided (e.g., ₹3/page B&W)</option>
+                        <option value="double">Back to Back (e.g., ₹1.5/side B&W)</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="notes" class="block text-sm font-medium text-gray-700">Special Instructions (Optional)</label>
+                    <!-- UPDATED: Focus Color -->
+                    <textarea id="notes" name="notes" rows="3" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500" placeholder="e.g., Please spiral bind."></textarea>
+                </div>
+
+                <div class="pt-4">
+                    <!-- Dynamic Price Display -->
+                    <div class="text-center mb-4">
+                        <span class="text-lg font-medium text-gray-600">Estimated Price:</span>
+                        <!-- UPDATED: Text Color -->
+                        <span id="estimated-price" class="text-3xl font-bold text-purple-700 ml-2">₹0</span>
+                    </div>
+                    <input type="hidden" name="total_price" id="total_price_hidden" value="0">
+
+                    <!-- UPDATED: Button Color -->
+                    <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-purple-700 hover:bg-purple-800 focus:outline-none transition">
+                        Submit Print Job
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Price Calculation Logic ---
+            const pageCountInput = document.getElementById('page_count');
+            const copiesInput = document.getElementById('copies');
+            const printTypeSelect = document.getElementById('print_type');
+            const printStyleSelect = document.getElementById('print_style');
+            const priceDisplay = document.getElementById('estimated-price');
+            const priceHiddenInput = document.getElementById('total_price_hidden');
+            
+            // Listen for changes on any of the inputs
+            [pageCountInput, copiesInput, printTypeSelect, printStyleSelect].forEach(element => {
+                element.addEventListener('change', calculatePrice);
+            });
+
+            function calculatePrice() {
+                const pages = parseInt(pageCountInput.value) || 0;
+                const copies = parseInt(copiesInput.value) || 1;
+                const printType = printTypeSelect.value;
+                const printStyle = printStyleSelect.value;
+                
+                let pricePerSheet = 0;
+                
+                if (printType === 'Black & White') {
+                    pricePerSheet = (printStyle === 'single') ? 3 : 1.5;
+                } else { // Color
+                    pricePerSheet = (printStyle === 'single') ? 10 : 5;
+                }
+                
+                const total = pages * copies * pricePerSheet;
+                
+                priceDisplay.textContent = `₹${total}`;
+                priceHiddenInput.value = total;
+            }
+            
+            // --- PDF.js Logic ---
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+            const fileUploadInput = document.getElementById('file-upload-input');
+            const loadingSpinner = document.getElementById('pdf-loading-spinner');
+            const fileUploadFilename = document.getElementById('file-upload-filename');
+
+            fileUploadInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) {
+                    fileUploadFilename.textContent = 'PDF up to 10MB';
+                    return;
+                }
+
+                if (file.type !== 'application/pdf') {
+                    alert('Please upload a PDF file.');
+                    fileUploadInput.value = '';
+                    fileUploadFilename.textContent = 'PDF up to 10MB';
+                    return;
+                }
+
+                fileUploadFilename.textContent = file.name;
+                loadingSpinner.classList.remove('hidden');
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const typedArray = new Uint8Array(event.target.result);
+                    
+                    pdfjsLib.getDocument(typedArray).promise.then((pdfDoc) => {
+                        const pageCount = pdfDoc.numPages;
+                        pageCountInput.value = pageCount;
+                        
+                        // IMPORTANT: Manually trigger 'change' to update the price
+                        pageCountInput.dispatchEvent(new Event('change'));
+                        
+                        loadingSpinner.classList.add('hidden');
+                    });
+                };
+                
+                reader.readAsArrayBuffer(file);
+            });
+
+        });
+    </script>
+</body>
+</html>
